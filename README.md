@@ -177,15 +177,6 @@ LSPosed → Entry.onPackageReady(pkg, classLoader)
 
 ## 更新记录
 
-### 1.4（versionCode 5）
-- 新增 **检查更新**：模块首页读取 `Xposed-Modules-Repo/io.github.jgygy.qdfree` 的 Release，
-  按 tag 前缀 `VersionCode-VersionName` 解析版本号并与本地比对
-- 进入首页时静默检查一次，有新版本把状态文字染色提示；点「检查更新」弹窗可跳 APK 直链或发布页
-- 已是最新版本时只轻提示，不打扰
-- 发布包改为**加固构建**：DEX 加密 + VMP 抽取（`class * { onCreate; }`）+ 自动签名，
-  签名证书 `mykeys`（SHA-256 `b9f3396c8a208ce29ebc468f9a5e595c12f56d2d64fdd697c15b2432186dca05`）
-- 加固包体积约 2.0 MB（原包 670 KB），新增 `lib/<abi>/libmDfIHze.so` 与 `assets/libjiagu*.so`
-
 ### 1.3（versionCode 4）
 - 包名统一为 `io.github.jgygy.qdfree`
 - 全新浅色 UI，模块首页改为卡片式（运行状态 / 快捷操作 / 使用步骤 / 关于）
