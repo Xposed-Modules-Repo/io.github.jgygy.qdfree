@@ -52,10 +52,6 @@ qdFree 是一个面向 **起点读书**（`com.qidian.QDReader`）的 LSPosed �
 
 > 升级模块时请**先卸载再安装**，`install -r` 有时不会让 LSPosed 重新扫描模块声明，会一直认不出新结构。
 
-> **1.4 起发布包已加固**（DEX 加密 + VMP 抽取），签名证书为 `mykeys`，与早前调试签名的 1.3 包不一致；
-> 装过旧包的机型必须先在 LSPosed / 系统里卸载 qdFree 再安装新包，直接覆盖会报签名冲突。
-> 加固包不支持 HarmonyOS 6 及以上系统。
-
 ### 验证是否生效
 
 ```bash
@@ -176,6 +172,12 @@ LSPosed → Entry.onPackageReady(pkg, classLoader)
 ---
 
 ## 更新记录
+
+### 1.4（versionCode 5）
+- 新增 **检查更新**：模块首页读取 `Xposed-Modules-Repo/io.github.jgygy.qdfree` 的 Release，
+  按 tag 前缀 `VersionCode-VersionName` 解析版本号并与本地比对
+- 进入首页时静默检查一次，有新版本把状态文字染色提示
+- 点「检查更新」弹窗可跳 APK 直链或发布页；已是最新版本时只轻提示
 
 ### 1.3（versionCode 4）
 - 包名统一为 `io.github.jgygy.qdfree`
