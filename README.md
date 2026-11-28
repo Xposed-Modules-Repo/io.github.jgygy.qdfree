@@ -37,6 +37,7 @@ qdFree 是一个面向 **起点读书**（`com.qidian.QDReader`）的 LSPosed �
 | 阅读页净化 | 隐藏段落广告 / 月票插入块 |
 | 阅读进度 | 本地记录书名 + 章节名，模块首页展示 |
 | AI 续写（可选） | OpenAI 兼容 `/v1/chat/completions`，自己填 endpoint / key / model |
+| 检查更新 | 模块首页一键读取 GitHub Release，比对 versionCode，有新版本可直接跳下载页 |
 | 详细日志 | logcat 过滤 `qdFree`，每站命中字数都打印 |
 
 ---
@@ -77,6 +78,20 @@ adb logcat -s qdFree
 面板里可以调：总开关、正文兜底、最短长度、并发线程、书源 JSON（含「测一下 / 填模板 / 测连通」）、购买栏与阅读页净化、进度记录、AI 续写、详细日志、安全模式。
 
 配置存在模块侧 `SharedPreferences("qd_local" / "config")`，通过 libxposed 的 remote preferences 同步到起点进程。
+
+---
+
+## 检查更新
+
+模块首页「快捷操作」卡片底部有 **检查更新** 按钮，逻辑是：
+
+1. 请求 `https://api.github.com/repos/Xposed-Modules-Repo/io.github.jgygy.qdfree/releases?per_page=10`
+2. 跳过 `draft` / `prerelease`，取最新一条正式 Release
+3. 从 tag 解析版本号（tag 规范是 `VersionCode-VersionName`，例如 `5-1.4` → code 5、name 1.4）
+4. 与本地 `versionCode` 比对，更大就弹窗；弹窗里「去下载」直连 APK 资产，「发布页」打开 Release 页面
+5. 进入首页时还会静默查一次，有新版本会把状态文字染成橙色提示
+
+GitHub 接口对未登录请求限 **60 次/小时/IP**，正常使用不会碰到；被限流时状态区会显示 `GitHub: API rate limit exceeded`。
 
 ---
 
@@ -157,6 +172,12 @@ LSPosed → Entry.onPackageReady(pkg, classLoader)
 ---
 
 ## 更新记录
+
+### 1.4（versionCode 5）
+- 新增 **检查更新**：模块首页读取 `Xposed-Modules-Repo/io.github.jgygy.qdfree` 的 Release，
+  按 tag 前缀 `VersionCode-VersionName` 解析版本号并与本地比对
+- 进入首页时静默检查一次，有新版本把状态文字染色提示；点「检查更新」弹窗可跳 APK 直链或发布页
+- 已是最新版本时只轻提示，不打扰
 
 ### 1.3（versionCode 4）
 - 包名统一为 `io.github.jgygy.qdfree`
