@@ -8,7 +8,7 @@
 
 `io.github.jgygy.qdfree` · libxposed API 102 · Android 8.0+
 
-项目地址 <https://github.com/Xposed-Modules-Repo/io.github.jgygy.qdfree> · 作者 **鲁迅** · 反馈 **QQ 567378115**
+项目地址 <https://github.com/Xposed-Modules-Repo/io.github.jgygy.qdfree> · 作者 **鲁迅** · 反馈 **QQ 群 567378115**
 
 </div>
 
@@ -181,7 +181,9 @@ LSPosed → Entry.onPackageReady(pkg, classLoader)
 ### 1.5（versionCode 6）
 - 内置书源从 4 站扩到 **7 站**：新增第八中文网、xbiquge、笔趣阁info
 - 引擎能力补齐：中文数字章号（`第一百章`）、`[分类]` 书名前缀、页内分页后缀识别、长书目录按需回补
-- 模块首页「关于」卡片新增 **作者 / 反馈**，点反馈直接跳 QQ，跳不过去就复制 QQ 号
+- 模块首页「关于」卡片新增 **作者 / 反馈**，点反馈直接拉起 QQ 的群资料页，跳不过去就复制群号
+- 模块界面（首页、设置面板）叠了一层**全屏平铺水印**：作者 鲁迅 · 反馈 QQ 群 567378115，只在本模块自己的界面出现
+- 设置面板副标题与页脚也带水印；水印不拦触摸，不影响操作
 - 项目地址指向本仓库
 
 ### 1.4（versionCode 5）
@@ -212,7 +214,7 @@ LSPosed → Entry.onPackageReady(pkg, classLoader)
 ## 反馈
 
 - 作者：**鲁迅**
-- 反馈 / 交流：**QQ 567378115**
+- 反馈 / 交流：**QQ 群 567378115**（[点这里加群](https://qm.qq.com/q/Bses22iKuQ)）
 - 项目地址：<https://github.com/Xposed-Modules-Repo/io.github.jgygy.qdfree>
 - 问题反馈也可以直接开 [Issue](https://github.com/Xposed-Modules-Repo/io.github.jgygy.qdfree/issues)
 
