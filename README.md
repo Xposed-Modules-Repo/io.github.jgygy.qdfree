@@ -8,6 +8,8 @@
 
 `io.github.jgygy.qdfree` · libxposed API 102 · Android 8.0+
 
+项目地址 <https://github.com/Xposed-Modules-Repo/io.github.jgygy.qdfree> · 作者 **鲁迅** · 反馈 **QQ 567378115**
+
 </div>
 
 ---
@@ -29,7 +31,7 @@ qdFree 是一个面向 **起点读书**（`com.qidian.QDReader`）的 LSPosed �
 
 | 功能 | 说明 |
 |---|---|
-| 多书源正文兜底 | 内置 4 个站点，按顺序尝试，命中即回填；支持自定义书源 JSON |
+| 多书源正文兜底 | 内置 7 个站点，按顺序尝试，命中即回填；支持自定义书源 JSON |
 | 最短正文阈值 | 低于阈值视为「没抓到」（挡掉「本章未购买」这类提示页） |
 | 并发抓取 | 默认 6 线程，可调；单章通常 1–2 秒命中 |
 | 设置面板 | 注入起点 `设置 → 通用设置` 底部，也在模块首页可开 |
@@ -97,7 +99,7 @@ GitHub 接口对未登录请求限 **60 次/小时/IP**，正常使用不会碰�
 
 ## 书源配置
 
-留空使用内置 4 站；填了就用你的。字段说明：
+留空使用内置 7 站；填了就用你的。字段说明：
 
 ```jsonc
 {
@@ -123,14 +125,17 @@ GitHub 接口对未登录请求限 **60 次/小时/IP**，正常使用不会碰�
 
 选择器支持子集：`tag`、`#id`、`.class`（可叠加）、`[attr]`、`[attr="v"]`、`[attr^="v"]`、`[attr$="v"]`、`[attr*="v"]`、`:first-child`、`:last-child`、`:nth-child(n)`、逗号分组、空格后代链。
 
-内置 4 站：
+内置 7 站：
 
-| 站点 | 域名 |
-|---|---|
-| 香书小说 | `http://www.ibiqugu.net` |
-| 笔趣阁 | `https://www.biquge365.net` |
-| 速读谷 | `https://www.sudugu.cc` |
-| 就爱文学 | `http://www.92xs.info` |
+| 顺序 | 站点 | 域名 | 说明 |
+|---|---|---|---|
+| 1 | 笔趣阁 | `https://www.biquge365.net` | 一章两页拼在同一容器里，一次请求拿全文 |
+| 2 | 香书小说 | `http://www.ibiqugu.net` | 目录常上千章，正文较长 |
+| 3 | 速读谷 | `https://www.sudugu.cc` | 结果少，特定书才有 |
+| 4 | 就爱文学 | `http://www.92xs.info` | 稳定，正文约 2000 字/章 |
+| 5 | 第八中文网 | `https://www.d8zw.com` | 长书目录分页，按需回补 |
+| 6 | xbiquge | `https://www.xbiquge.info` | 与第八中文网同款模板，可用规则相同 |
+| 7 | 笔趣阁info | `https://www.bqg.info` | 章节最全；偶发读超时，靠多源兜底 |
 
 书源站会换域名、改模板、加风控。抓不到时用面板里的「测连通」看是哪一步断了，然后改 JSON 即可，不用重装模块。
 
@@ -173,6 +178,12 @@ LSPosed → Entry.onPackageReady(pkg, classLoader)
 
 ## 更新记录
 
+### 1.5（versionCode 6）
+- 内置书源从 4 站扩到 **7 站**：新增第八中文网、xbiquge、笔趣阁info
+- 引擎能力补齐：中文数字章号（`第一百章`）、`[分类]` 书名前缀、页内分页后缀识别、长书目录按需回补
+- 模块首页「关于」卡片新增 **作者 / 反馈**，点反馈直接跳 QQ，跳不过去就复制 QQ 号
+- 项目地址指向本仓库
+
 ### 1.4（versionCode 5）
 - 新增 **检查更新**：模块首页读取 `Xposed-Modules-Repo/io.github.jgygy.qdfree` 的 Release，
   按 tag 前缀 `VersionCode-VersionName` 解析版本号并与本地比对
@@ -195,6 +206,17 @@ LSPosed → Entry.onPackageReady(pkg, classLoader)
 
 ### 1.0
 - 首个版本：内置书源正文兜底
+
+---
+
+## 反馈
+
+- 作者：**鲁迅**
+- 反馈 / 交流：**QQ 567378115**
+- 项目地址：<https://github.com/Xposed-Modules-Repo/io.github.jgygy.qdfree>
+- 问题反馈也可以直接开 [Issue](https://github.com/Xposed-Modules-Repo/io.github.jgygy.qdfree/issues)
+
+提问题时请带上：起点版本号、模块版本号、`adb logcat -s qdFree` 的抓取日志（哪一站、命中多少字）。
 
 ---
 
