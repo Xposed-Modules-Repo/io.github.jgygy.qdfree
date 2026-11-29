@@ -29,7 +29,7 @@ qdFree 是一个面向 **起点读书**（`com.qidian.QDReader`）的 LSPosed �
 
 ## 起点版本
 
-仅在 起点读书7.9.482 版本 测试正常 如果其他版本无效 请向作者反馈  1.5及以下版本需搭配QDReaderHook模块使用
+仅在 起点读书7.9.482 版本 测试正常 如果其他版本无效 请向作者反馈  **1.6 起无需搭配其他模块**（原生兼容层已内置；1.5 及以下版本需搭配 QDReaderHook 模块使用）
 
 ---
 
@@ -202,7 +202,7 @@ LSPosed → Entry.onPackageReady(pkg, classLoader)
   （`[anon:qdView]`），从源头消除加固壳 `libjiagu_vip.so` 的注入判定
 - 兼容层直接走 raw syscall 读 `/proc/self/maps`，不依赖 libc hook；启动阶段多轮清扫，覆盖后出现的段
 - **Zygisk Next 的「匿名内存」和「ZN 链接器」两个开关现在可以保持打开**，不必再为兼容去关闭
-- 1.5 的全部内容（并发搜索 / 并发抓取 / 阅读页弹窗修复 / 全屏水印）同样包含
+- 1.5 的全部内容（并发搜索、并发抓取、阅读页弹窗修复）同样包含
 
 ### 1.5（versionCode 6）
 - 内置书源从 4 站扩到 **7 站**：新增第八中文网、xbiquge、笔趣阁info
