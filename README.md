@@ -60,6 +60,17 @@ qdFree 是一个面向 **起点读书**（`com.qidian.QDReader`）的 LSPosed �
 
 > 升级模块时请**先卸载再安装**，`install -r` 有时不会让 LSPosed 重新扫描模块声明，会一直认不出新结构。
 
+### 关于 Zygisk Next
+
+起点 7.9.482 带 360 加固（`libjiagu_vip.so`），会扫描 `/proc/self/maps`，把「可执行但没有名字的匿名段」
+当成注入痕迹直接 `exit_self` 自杀，表现为**卡在开屏「看神作 上起点」白屏**。
+
+**1.6 起已内置兼容层自动处理，Zygisk Next 的「匿名内存」和「ZN 链接器」保持开启也能正常进。**
+如果你用的是更早的版本，或者想让其他模块也稳定，请在 Zygisk Next 设置里关闭：
+
+- 「匿名内存」→ 改为默认（`zygiskd memory-type default`）
+- 「ZN 链接器」→ 改为系统（`zygiskd linker system`）
+
 ### 验证是否生效
 
 ```bash
@@ -183,6 +194,15 @@ LSPosed → Entry.onPackageReady(pkg, classLoader)
 ---
 
 ## 更新记录
+
+### 1.6（versionCode 7）
+- **修复起点 7.9.482 在 Zygisk Next 环境下的闪退 / 卡开屏白屏**
+- 模块新增原生兼容层 `libqdfree_compat.so`（`META-INF/xposed/native_init.list` 声明），在 `onPackageLoaded`
+  最早时机加载，用 `prctl(PR_SET_VMA, PR_SET_VMA_ANON_NAME, ...)` 给「可执行但无 pathname」的匿名段补名字
+  （`[anon:qdView]`），从源头消除加固壳 `libjiagu_vip.so` 的注入判定
+- 兼容层直接走 raw syscall 读 `/proc/self/maps`，不依赖 libc hook；启动阶段多轮清扫，覆盖后出现的段
+- **Zygisk Next 的「匿名内存」和「ZN 链接器」两个开关现在可以保持打开**，不必再为兼容去关闭
+- 1.5 的全部内容（并发搜索 / 并发抓取 / 阅读页弹窗修复 / 全屏水印）同样包含
 
 ### 1.5（versionCode 6）
 - 内置书源从 4 站扩到 **7 站**：新增第八中文网、xbiquge、笔趣阁info
