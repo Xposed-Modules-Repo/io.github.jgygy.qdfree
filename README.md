@@ -14,6 +14,12 @@
 
 ---
 
+## 演示
+
+![功能演示](demo.gif)
+
+---
+
 ## 简介
 
 qdFree 是一个面向 **起点读书**（`com.qidian.QDReader`）的 LSPosed 模块，把「本地书源」这套思路搬进 Android 客户端：
