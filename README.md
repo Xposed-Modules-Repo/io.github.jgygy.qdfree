@@ -255,20 +255,12 @@ LSPosed → Entry.onPackageReady(pkg, classLoader)
 ## 更新记录
 
 ### 1.9（versionCode 10）
-- **修「付费章节还是一页」**：起点 7.9.486 相比 7.9.482，R8 把混淆名整体挪了一位 ——
-  分页缓存从 `z9.search` 变成 `v9.search`（`z9.search` 只剩 3 个空壳方法），
-  目录列表管理从 `bll.manager.d0` 变成 `bll.manager.e0`。而这两处原来是按名字硬找的，
-  结果 486 上 `hookPageCache` 一开头就抛 `ClassNotFoundException` 直接 return，
-  后面「拦占位页 / 换回真实页列表」的三道防线一条都装不上，屏幕上只剩一页
-- 改成**按结构特征定位**，不管混淆名叫什么：
-  分页缓存 = 「有 3 个以上方法返回 `QDRichPageCacheItem`」（真实计数值 5，取 3 留余量）；
-  目录列表管理 = 「`component.bll.` 包下、声明方法 ≥ 20、方法集含 `handleMessage`」
-- 特征做过松弛测试：k=1 会误命中 `QDEpubContentLoader`，k=8 归零；
-  目录管理去掉 `handleMessage` 后候选从 1 个变 11 个，所以 `handleMessage` 是关键锚点，
-  `q`/`cihai`/`judian` 可有可无。两条特征在 482/486 上均唯一命中
-- 类名表从 `BaseDexClassLoader` 的 `dexElements[].dexFile.entries()` 读，`Class.forName(...,false,...)`
-  只解析不初始化，install 后台线程跑一次约 1.2 秒，之后走缓存
-- 功能与 1.8 一致，无新增设置项
+- 修好了**付费章节只剩一页**的问题。起因是起点 7.9.486 换了内部实现，模块在 486 上
+  找错了位置，正文拿到了但排版只按占位页算，屏幕上就一页
+- 现在对起点的不同版本**自动适应**，不用再跟着版本号改代码。482、486 都试过，
+  付费章节能正常排出十几二十页，占位页也会被换掉
+- 顺手修好了批量替换时的同类问题（有些书在 486 上点「替换本书付费章节」没反应）
+- 功能上跟 1.8 一样，没有新增设置项，覆盖安装就行
 
 ### 1.8（versionCode 9）
 - **修掉「都没有可比样本」**：1.7 的对比原文只认「你亲手翻过的章」这一条来源，
