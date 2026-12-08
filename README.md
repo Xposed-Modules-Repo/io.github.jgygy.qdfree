@@ -54,6 +54,7 @@ qdFree 是一个面向 **起点读书**（`com.qidian.QDReader`）的 LSPosed �
 | 替换前对比原文 | 抽几章拿起点原文比相似度，贴错书会停下来问，默认阈值 60% |
 | 隐藏桌面图标 | 桌面图标可隐藏，LSPosed 管理器入口始终保留 |
 | 详细日志 | logcat 过滤 `qdFree`，每站命中字数都打印 |
+| 自适应定位 | 类名/方法名改了也不用等适配：已知名 → 特征扫描 → DexKit 读 dex 三层查找 |
 
 ---
 
@@ -222,10 +223,12 @@ MainActivityAlias   LAUNCHER 在这里，桌面看到的就是它
 
 ```
 LSPosed → Entry.onPackageReady(pkg, classLoader)
+        → 定位宿主类：Const 已知名 → Finder 特征扫描 → DexFinder(DexKit 读 dex)
         → 装 hook：Application / 章节加载器 / 正文对象 / 书名上下文 / 设置页入口
         → 加载章节时正文为空或过短 → 查缓存 → 未命中则联网抓书源 → 回填 + 落盘缓存
 ```
 
+- 定位一律走 `Host`：加载器、排版器、正文对象、分页缓存、目录管理器、ContentProvider 六个入口各有三层查找，方法则按参数表和返回类型挂（`DexFinder.methodsBySignature`），混淆名换了也不影响
 - 正文抓取只在**后台线程**执行，主线程加载时直接跳过（避免 ANR）
 - 抓取结果按 `bookId + chapterId` 落盘，同一章不重复联网
 - 缓存位置：起点私有目录 `files/qdlocal/chapters.tsv`，卸载起点会一起清掉
@@ -239,8 +242,8 @@ LSPosed → Entry.onPackageReady(pkg, classLoader)
 **模块列表里看不到 / 打开不起作用**
 检查 LSPosed 作用域是否勾了起点读书，然后强停起点重开。升级模块后建议卸载重装。
 
-**日志里 `method absent xxx`**
-起点版本变了，目标方法名/类名改了。等模块适配，或用「安全模式」先只保留正文替换。
+**日志里 `method absent xxx` / 白屏**
+现在类名方法名改了也能自己找（2.5 起三层定位 + DexKit），真定位不到会在 logcat 里打 `finder: no ...` 或 `dexkit: ...`，把那段贴群里。急着看可以用「安全模式」先只保留正文替换。
 
 **某本书一直抓不到**
 书名被改过（比如加了前缀、换了卷名）、或者这本书是平台独家。换一本同名书多的试试，或者换书源。
@@ -254,6 +257,13 @@ LSPosed → Entry.onPackageReady(pkg, classLoader)
 ---
 
 ## 更新记录
+
+### 2.5（versionCode 105）
+- **正文定位不再写死类名和方法名**：模块现在直接读起点自己的 dex（内置 DexKit），按「包名 + 方法签名 + 返回值类型」现场找章节加载器、排版器、正文对象、分页缓存和目录管理器。类被改名（比如 `component.bll.x` 变成 `component.bll.a`）也能自己找到，不用等适配
+- **hook 全部改成按签名挂**：`I()` / `R()` / `X(boolean,boolean)`、静态 `(long,ChapterItem)`、排版 `(ChapterContentItem,?,long,?)`、`ContentProvider.f(...)` 这些入口按参数表和返回类型匹配，不再依赖混淆后的单字母名字
+- **三层查找**：先试已知类名 → 再按特征反射扫描 → 最后 DexKit 兜底，前一层命中就不往下走，老版本（482 / 486）行为完全不变
+- 「对比原文」的本地 `.qd` 读取也换成同一套定位，不再写死 `bll.x.M`
+- 换版本后白屏、日志里满屏 `method absent` 的情况应该会少很多；真遇到定位不到，logcat 过滤 `qdFree` 会打印 `finder:` / `dexkit:` 每一步的结果
 
 ### 2.4（versionCode 104）
 - **修好了分卷小说从第二卷起正文重复第一卷**：像《赤心巡天》这种每卷又从第1章开始编号的书，现在能对上正确的章节。批量替换和阅读都修好了，覆盖安装即可
